@@ -19,7 +19,7 @@ extern "C" {
 #include "FreeRTOS.h"
 #include "cmsis_os.h"
 #include "rtc_port.h"
-
+#include "key.h"
 
 extern gg_ui_t gui;
 void custom_init(gg_ui_t *ui);

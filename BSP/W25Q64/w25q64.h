@@ -38,6 +38,8 @@
 #define W25Q64_CS_PORT          W25Q64_CS_GPIO_Port
 #define W25Q64_CS_PIN           W25Q64_CS_Pin
 
+#define HSPI                    hspi3
+
 /* ------------------------------ ÈÝÁ¿²ÎÊý ---------------------------------- */
 #define W25Q64_FLASH_SIZE       (8UL * 1024UL * 1024UL)          /* 8 MB        */
 #define W25Q64_PAGE_SIZE        256UL                            /* Ò³          */

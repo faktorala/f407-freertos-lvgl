@@ -49,6 +49,8 @@ void custom_init(gg_ui_t *ui)
     lv_port_disp_init();
     lv_port_indev_init();
 
+    Key_Init();
+
     setup_ui(&gui);
     RtcPort_Init(gui.screen.container_1_hour, gui.screen.container_1_min, gui.screen.container_1_sec);
     DataShowInit();

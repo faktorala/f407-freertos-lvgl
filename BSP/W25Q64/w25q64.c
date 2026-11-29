@@ -50,7 +50,7 @@
 
 static uint8_t W25Q64_SpiTx(const uint8_t *buf, uint16_t len)
 {
-    if (HAL_SPI_Transmit(&hspi2, (uint8_t *)buf, len, W25Q64_SPI_TIMEOUT_MS) != HAL_OK)
+    if (HAL_SPI_Transmit(&HSPI, (uint8_t *)buf, len, W25Q64_SPI_TIMEOUT_MS) != HAL_OK)
     {
         return W25Q64_ERR_SPI;
     }
@@ -59,7 +59,7 @@ static uint8_t W25Q64_SpiTx(const uint8_t *buf, uint16_t len)
 
 static uint8_t W25Q64_SpiRx(uint8_t *buf, uint16_t len)
 {
-    if (HAL_SPI_Receive(&hspi2, buf, len, W25Q64_SPI_TIMEOUT_MS) != HAL_OK)
+    if (HAL_SPI_Receive(&HSPI, buf, len, W25Q64_SPI_TIMEOUT_MS) != HAL_OK)
     {
         return W25Q64_ERR_SPI;
     }

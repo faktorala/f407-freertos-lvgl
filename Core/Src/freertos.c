@@ -30,6 +30,7 @@
 #include "data.h"
 #include "print.h"
 #include "w25q64.h"
+#include "key.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -62,14 +63,14 @@ const osThreadAttr_t lvgl_defaultTas_attributes = {
 osThreadId_t GetDataTaskHandle;
 const osThreadAttr_t GetDataTask_attributes = {
   .name = "GetDataTask",
-  .stack_size = 128 * 4,
+  .stack_size = 512 * 4,
   .priority = (osPriority_t) osPriorityLow,
 };
 /* Definitions for ShowTask */
 osThreadId_t ShowTaskHandle;
 const osThreadAttr_t ShowTask_attributes = {
   .name = "ShowTask",
-  .stack_size = 128 * 4,
+  .stack_size = 512 * 4,
   .priority = (osPriority_t) osPriorityLow,
 };
 /* Definitions for DataQueue */
@@ -192,9 +193,6 @@ void GetStartTask(void *argument)
   } else {
     my_printf("W25Q64 ok, id=0x%06X, cap=%u KB\r\n",
               W25Q64_ReadJedecID(), W25Q64_GetCapacity() / 1024U);
-    uint8_t back[30];
-    W25Q64_Read(0x000000, back, sizeof(back));
-    my_printf("data : %s", back);
   }
   /* Infinite loop */
   for(;;)
@@ -202,6 +200,7 @@ void GetStartTask(void *argument)
     DHT11_Read_Data(&temp, &humi);
     GiveDataToMSGT(&dht_msg);
     osMessageQueuePut(DataQueueHandle, &dht_msg, NULL, 100);
+
     osDelay(1000);
   }
   /* USER CODE END GetStartTask */
@@ -222,7 +221,15 @@ void ShowStartTask(void *argument)
   for(;;)
   {
     osMessageQueueGet(DataQueueHandle, &dht_msg, NULL, 100);
-    my_printf("humi: %d, temp : %d \n", dht_msg.message[0], dht_msg.message[1]);
+    
+
+    KeyEvent_TypeDef key_status = Key_PopEvent(KEY_1);
+    if(key_status == KEY_EVENT_SHORT) {
+      uint8_t back[30];
+      W25Q64_Read(0x000000, back, sizeof(back));
+      my_printf("data : %s\n", back);
+      my_printf("humi: %d, temp : %d \n", dht_msg.message[0], dht_msg.message[1]);
+    }
     osDelay(1000);
   }
   /* USER CODE END ShowStartTask */

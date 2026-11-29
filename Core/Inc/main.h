@@ -57,8 +57,14 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
-#define W25Q64_CS_Pin GPIO_PIN_1
-#define W25Q64_CS_GPIO_Port GPIOC
+#define KEY1_Pin GPIO_PIN_0
+#define KEY1_GPIO_Port GPIOC
+#define KEY2_Pin GPIO_PIN_1
+#define KEY2_GPIO_Port GPIOC
+#define KEY3_Pin GPIO_PIN_2
+#define KEY3_GPIO_Port GPIOC
+#define KEY4_Pin GPIO_PIN_3
+#define KEY4_GPIO_Port GPIOC
 #define TP_INT_Pin GPIO_PIN_1
 #define TP_INT_GPIO_Port GPIOA
 #define LCD_CS_Pin GPIO_PIN_2
@@ -81,6 +87,8 @@ void Error_Handler(void);
 #define TP_SDA_GPIO_Port GPIOB
 #define DHT11_Pin GPIO_PIN_10
 #define DHT11_GPIO_Port GPIOE
+#define W25Q64_CS_Pin GPIO_PIN_0
+#define W25Q64_CS_GPIO_Port GPIOD
 
 /* USER CODE BEGIN Private defines */
 
