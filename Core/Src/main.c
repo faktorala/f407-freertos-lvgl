@@ -64,8 +64,8 @@ void MX_FREERTOS_Init(void);
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
 
-/* HAL 时基（HAL_Delay / HAL_GetTick）统一放在 SYSTEM/delay.c 里，�?? delay_us/delay_ms
-   共用同一�?? DWT 实现，这里不再�?�盖�?? */
+/* HAL 时基（HAL_Delay / HAL_GetTick）统一放在 SYSTEM/delay.c 里，�?? delay_us/delay_ms
+   共用同一�?? DWT 实现，这里不再�?�盖�?? */
 
 /* USER CODE END 0 */
 
@@ -109,11 +109,7 @@ int main(void)
   
   HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_1);
   HAL_TIM_Base_Start_IT(&htim3); 
-  /* ===== wiring check with a multimeter: pins toggle for the first 20 s =====
-     The five LCD signals toggle together at 1 Hz, so every one of them should
-     measure about 1.6 V DC at the LCD connector.  A pin stuck at 0 V or 3.3 V 
-     means that track is open, shorted, or wired to a different MCU pin.
-     Set LCD_PINWALK_TEST to 0 to skip this check. */
+
 #define LCD_PINWALK_TEST 0
 #if LCD_PINWALK_TEST
   {
