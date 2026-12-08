@@ -31,6 +31,7 @@
 #include "print.h"
 #include "w25q64.h"
 #include "key.h"
+#include "tim.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -59,6 +60,8 @@ osSemaphoreId_t xSemaphoreCount = NULL;
 osEventFlagsId_t g_eventFlagsId = NULL;
 TaskHandle_t xConsumerTaskHandle = NULL;
 
+osSemaphoreId_t xSleepSemaphore = NULL;
+
 static uint32_t conshotcount = 0;
 static uint32_t periodiccount = 0;
 osTimerId_t g_oneShotTimerId;
@@ -71,6 +74,13 @@ void oneShotCallback(void *argument) {
 void periodicCallback(void *argument) {
     periodiccount ++;
 }
+
+osThreadId_t LowPowerTaskHandle;
+const osThreadAttr_t LowPowerTask_attributes = {
+  .name = "LowPowerTask",
+  .stack_size = 512 * 4,
+  .priority = (osPriority_t) osPriorityLow,
+};
 
 /* USER CODE END Variables */
 /* Definitions for lvgl_defaultTas */
@@ -102,6 +112,7 @@ const osMessageQueueAttr_t DataQueue_attributes = {
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
+void LowPowerStartTask(void *argument);
 
 /* USER CODE END FunctionPrototypes */
 
@@ -173,6 +184,7 @@ void MX_FREERTOS_Init(void) {
   /* USER CODE BEGIN RTOS_EVENTS */
   /* add events, ... */
   my_printf_init();
+  LowPowerTaskHandle = osThreadNew(LowPowerStartTask, NULL, &LowPowerTask_attributes);
   /* USER CODE END RTOS_EVENTS */
 
 }
@@ -213,6 +225,7 @@ void GetStartTask(void *argument)
 {
   /* USER CODE BEGIN GetStartTask */
   DHT11_Init();
+  xSleepSemaphore = osSemaphoreNew(1, 0, NULL);
   uint32_t ulTaskNotifyValue = 0;
   My_msg_t dht_msg = {.sensor = DHT11};
   if (W25Q64_Init() != W25Q64_OK) {
@@ -235,6 +248,11 @@ void GetStartTask(void *argument)
       osEventFlagsSet(g_eventFlagsId, BIT_TASK_A_DONE);
       xTaskNotify(xConsumerTaskHandle, ulTaskNotifyValue ++, eSetValueWithOverwrite);
     }
+
+    KeyEvent_TypeDef key4 = Key_PopEvent(KEY_4);
+    if(key4 == KEY_EVENT_SHORT) {
+      osSemaphoreRelease(xSleepSemaphore);
+    }
     
     osDelay(1000);
   }
@@ -254,6 +272,7 @@ void ShowStartTask(void *argument)
   My_msg_t dht_msg;
   xConsumerTaskHandle = ShowTaskHandle;
   xSemaphoreCount = osSemaphoreNew(10, 0, NULL);
+  
   if (xSemaphoreCount == NULL) {
     for (;;) {
       my_printf("xSemaphoreCount create failed !\n");
@@ -284,8 +303,8 @@ void ShowStartTask(void *argument)
     osMessageQueueGet(DataQueueHandle, &dht_msg, NULL, 100);
     
     xResult = xTaskNotifyWait(
-                      0,              // 进入时不清除任何位
-                      0xFFFFFFFF,     // 退出时清除所有位
+                      0,              
+                      0xFFFFFFFF,     
                       &ulReceivedValue,
                       0);
     if(xResult == pdTRUE) {
@@ -299,7 +318,7 @@ void ShowStartTask(void *argument)
       my_printf("humi: %d, temp : %d \n", dht_msg.message[0], dht_msg.message[1]);
       uint32_t pending = osSemaphoreGetCount(xSemaphoreCount);
       my_printf("current count : %d\n", pending);
-      my_printf("conshotcount : %d\t", conshotcount);
+      my_printf("conshotcount : %d\t", conshotcount); 
       my_printf("periodiccount : %d\n", periodiccount);
     }
 
@@ -313,8 +332,43 @@ void ShowStartTask(void *argument)
   }
   /* USER CODE END ShowStartTask */
 }
+
 /* Private application code --------------------------------------------------*/
 /* USER CODE BEGIN Application */
+void LowPowerStartTask(void *argument) {
 
+  while (1) {
+    if (osSemaphoreAcquire(xSleepSemaphore, osWaitForever) == osOK) {
+    my_printf("====== entry low power mode =======\n");
+    LCD_Close_Light();
+
+    /* ① 关掉会不停唤醒 CPU 的节拍源 */
+    HAL_SuspendTick();              /* 关 SysTick */
+    HAL_TIM_Base_Stop_IT(&htim3);   /* 关按键扫描的 1ms 中断 */
+
+    /* ② 清掉已经挂起的标志，否则 WFI 一样立即返回 */
+    __HAL_GPIO_EXTI_CLEAR_IT(WKUP_Pin);
+    NVIC_ClearPendingIRQ(EXTI0_IRQn);
+    NVIC_ClearPendingIRQ(TIM3_IRQn);
+
+    /* ③ 真正进 STOP */
+    HAL_PWR_EnterSTOPMode(PWR_LOWPOWERREGULATOR_ON, PWR_STOPENTRY_WFI);
+
+    /* ④ 醒来后恢复：时钟已经被硬件切回 HSI 16MHz，必须重配 */
+    SystemClock_Config();
+    HAL_ResumeTick();
+    HAL_TIM_Base_Start_IT(&htim3);
+
+    my_printf("====== exit low power mode =======\n");
+		my_printf("wake: PWR_CSR=0x%08X EXTI_PR=0x%08X\r\n",
+          (unsigned)PWR->CSR, (unsigned)EXTI->PR);
+					
+					my_printf("ISPR %08X %08X %08X  ICSR %08X\r\n",
+          (unsigned)NVIC->ISPR[0], (unsigned)NVIC->ISPR[1],
+          (unsigned)NVIC->ISPR[2], (unsigned)SCB->ICSR);
+    LCD_Set_Light(100);
+}
+  }
+}
 /* USER CODE END Application */
 

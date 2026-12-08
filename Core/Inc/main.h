@@ -65,6 +65,9 @@ void Error_Handler(void);
 #define KEY3_GPIO_Port GPIOC
 #define KEY4_Pin GPIO_PIN_3
 #define KEY4_GPIO_Port GPIOC
+#define WKUP_Pin GPIO_PIN_0
+#define WKUP_GPIO_Port GPIOA
+#define WKUP_EXTI_IRQn EXTI0_IRQn
 #define TP_INT_Pin GPIO_PIN_1
 #define TP_INT_GPIO_Port GPIOA
 #define LCD_CS_Pin GPIO_PIN_2

@@ -1,0 +1,6 @@
+--c99 -c --cpu Cortex-M4.fp.sp -g -O3 --apcs=interwork --split_sections -I ../Core/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2 -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../BSP/CST816 -I ../BSP/IIC -I ../SYSTEM -I ../Middlewares/LVGL/lvgl -I ../Middlewares/LVGL -I ../Middlewares/LVGL/lvgl/examples/porting -I ../BSP/LCD -I ../UI/generated -I ../UI/custom -I ../BSP/rtc_port -I ../BSP/DHT11 -I ../BSP/print -I ../BSP/W25Q64 -I ../APP -I ../BSP/key
+-I.\RTE\_f407watch
+-ID:\ProgramFileEnvir\MDK\Packs\ARM\CMSIS\5.9.0\CMSIS\Core\Include
+-ID:\ProgramFileEnvir\MDK\Packs\Keil\STM32F4xx_DFP\2.17.1\Drivers\CMSIS\Device\ST\STM32F4xx\Include
+-D__UVISION_VERSION="538" -D_RTE_ -DSTM32F407xx -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F407xx
+-o f407watch\lv_mem_core_clib.o --omf_browse f407watch\lv_mem_core_clib.crf --depend f407watch\lv_mem_core_clib.d "../Middlewares/LVGL/lvgl/src/stdlib/clib/lv_mem_core_clib.c"
